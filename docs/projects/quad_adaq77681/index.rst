@@ -79,7 +79,6 @@ Instance                   Zynq
 =========================  ===============
 quad_adaq77681_axi_regmap  0x44A0_0000
 axi_qadc_dma               0x44A3_0000
-spi_clkgen                 0x44A7_0000
 mclk_clkgen                0x44B0_0000
 =========================  ===============
 
@@ -141,6 +140,10 @@ The Software GPIO number is calculated as follows:
      - (from FPGA view)
      -
      - Zynq-7000
+   * - quad_adaq77681_out_drdy
+     - INOUT
+     - 45
+     - 99
    * - qadc_pgood[3:0]
      - INOUT
      - 44:41

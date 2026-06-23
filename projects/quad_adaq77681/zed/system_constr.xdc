@@ -41,22 +41,23 @@ set_property -dict {PACKAGE_PIN B16 IOSTANDARD LVCMOS25} [get_ports qadc_pgood[1
 set_property -dict {PACKAGE_PIN A21 IOSTANDARD LVCMOS25} [get_ports qadc_pgood[2]]          ; ## FMC_LA30_P
 set_property -dict {PACKAGE_PIN B21 IOSTANDARD LVCMOS25} [get_ports qadc_pgood[3]]          ; ## FMC_LA30_P
 
-#create_clock -period 30.5175781 -name qadc_mclk_refclk [get_ports qadc_mclk_refclk]
 create_clock -period 61.0351562 -name qadc_mclk_refclk [get_ports qadc_mclk_refclk]
 
-## There is a multi-cycle path between the axi_spi_engine's SDO_FIFO and the
-# execution's shift register, because we load new data into the shift register
-# in every DATA_WIDTH's x 8 cycle. (worst case scenario)
-# Set a multi-cycle delay of 8 spi_clk cycle, slightly over constraining the path.
 
-# rename auto-generated clock for SPIEngine to spi_clk - 16.384MHz
-# NOTE: clk_fpga_0 is the first PL fabric clock, also called $sys_cpu_clk
-
+# rename auto-generated clock for SPIEngine to spi_clk
+# spi_clk is derived from qadc_mclk_refclk (16.384MHz) through the MMCM: 16.384 * 42 / 6 ~ 114.688MHz
 create_generated_clock -name spi_clk -source [get_pins -filter name=~*CLKIN1 -of [get_cells -hier -filter name=~*mclk_clkgen*i_mmcm]] -master_clock qadc_mclk_refclk [get_pins -filter name=~*CLKOUT0 -of [get_cells -hier -filter name=~*mclk_clkgen*i_mmcm]]
 
-# relax the SDO path to help closing timing at high frequencies
-
+## There is a multi-cycle path between the axi_spi_engine's SDO_FIFO and the
+# execution's shift register. New parallel data loads only on (transfer_active && trigger_tx && first_bit)
+# The trigger_tx fires once every (clk_div+1)*2 spi_clk cycles, and first_bit is true only once per word. So
+# the register is loaded once every word_length * 2 * (clk_div+1) cycles. With DATA_WIDTH=32 and even clk_div=0,
+# that's every 64 spi_clk cycles. An 8-cycle multicycle is a conservative constraint and still helpful for timing closure
 set_multicycle_path -setup 8 -to [get_cells -hierarchical -filter {NAME=~*/data_sdo_shift_reg[*]}] -from [get_clocks spi_clk]
 set_multicycle_path -hold  7 -to [get_cells -hierarchical -filter {NAME=~*/data_sdo_shift_reg[*]}] -from [get_clocks spi_clk]
+
+## Just copied the multicycle path values from the data_sdo_shift_reg to the left_aligned_reg
+# any value >= 2 would be fine since this register is written in a config write instruction and used many
+# cycles later during the transfers.
 set_multicycle_path -setup 8 -to [get_cells -hierarchical -filter {NAME=~*/left_aligned_reg*}] -from [get_clocks spi_clk]
 set_multicycle_path -hold  7 -to [get_cells -hierarchical -filter {NAME=~*/left_aligned_reg*}] -from [get_clocks spi_clk]

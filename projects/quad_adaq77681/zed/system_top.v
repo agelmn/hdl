@@ -85,42 +85,42 @@ module system_top (
 
   // SPI configuration interface
 
-  output                     se_spi_sdo,
-  output                     se_spi_sclk,
-  input   [           3:0]  se_spi_sdi,
-  output  [           3:0]  se_spi_cs,
+  output          se_spi_sdo,
+  output          se_spi_sclk,
+  input   [ 3:0]  se_spi_sdi,
+  output  [ 3:0]  se_spi_cs,
 
-  input   [            3:0]  qadc_drdy,
+  input   [ 3:0]  qadc_drdy,
 
-  input                      qadc_mclk_refclk,
-  output                     qadc_xtal2_mclk,
-  inout                      qadc_sync,
+  input           qadc_mclk_refclk,
+  output          qadc_xtal2_mclk,
+  inout           qadc_sync,
 
-  inout   [            3:0]  qadc_pgood,
+  inout   [ 3:0]  qadc_pgood,
 
-  inout   [            1:0]  qadc_muxa,
-  inout   [            1:0]  qadc_muxb,
-  inout   [            1:0]  qadc_muxc,
-  inout   [            1:0]  qadc_muxd
+  inout   [ 1:0]  qadc_muxa,
+  inout   [ 1:0]  qadc_muxb,
+  inout   [ 1:0]  qadc_muxc,
+  inout   [ 1:0]  qadc_muxd
 );
 
   // internal signals
 
-  wire  [          63:0]  gpio_i;
-  wire  [          63:0]  gpio_o;
-  wire  [          63:0]  gpio_t;
-  wire  [           1:0]  iic_mux_scl_i_s;
-  wire  [           1:0]  iic_mux_scl_o_s;
-  wire                    iic_mux_scl_t_s;
-  wire  [           1:0]  iic_mux_sda_i_s;
-  wire  [           1:0]  iic_mux_sda_o_s;
-  wire                    iic_mux_sda_t_s;
-  wire                    out_drdy;
-  wire  [          3:0]  se_spi_cs_int;
+  wire  [63:0]  gpio_i;
+  wire  [63:0]  gpio_o;
+  wire  [63:0]  gpio_t;
+  wire  [ 1:0]  iic_mux_scl_i_s;
+  wire  [ 1:0]  iic_mux_scl_o_s;
+  wire          iic_mux_scl_t_s;
+  wire  [ 1:0]  iic_mux_sda_i_s;
+  wire  [ 1:0]  iic_mux_sda_o_s;
+  wire          iic_mux_sda_t_s;
+  wire          out_drdy;
+  wire  [ 3:0]  se_spi_cs_int;
 
   // instantiations
   assign gpio_i[63:46] = gpio_o[63:46];
-  assign gpio_i[45] = out_drdy; // gpio_and_reduce_trigger
+  assign gpio_i[45] = out_drdy;
   assign se_spi_cs = se_spi_cs_int;
 
   ad_iobuf #(
